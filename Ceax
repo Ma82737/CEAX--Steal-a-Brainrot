@@ -1,0 +1,155 @@
+-- ScreenGui oluştur
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CEAX-[🌌] Steal a Brainrot"
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 280, 0, 300)
+Frame.Position = UDim2.new(0, 20, 0, 20)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.Parent = ScreenGui
+
+-- Başlık
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.Text = "CEAX-[🌌] Steal a Brainrot"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+
+-- Brainrot Label
+local BrainrotLabel = Instance.new("TextLabel")
+BrainrotLabel.Parent = Frame
+BrainrotLabel.Size = UDim2.new(1, 0, 0, 30)
+BrainrotLabel.Position = UDim2.new(0, 0, 0, 40)
+BrainrotLabel.Text = "Brainrot: 0"
+BrainrotLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+BrainrotLabel.BackgroundTransparency = 1
+BrainrotLabel.Font = Enum.Font.SourceSans
+BrainrotLabel.TextSize = 18
+
+-- Secret Brainrot Label
+local SecretLabel = Instance.new("TextLabel")
+SecretLabel.Parent = Frame
+SecretLabel.Size = UDim2.new(1, 0, 0, 30)
+SecretLabel.Position = UDim2.new(0, 0, 0, 80)
+SecretLabel.Text = "Secret Brainrot: 0"
+SecretLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+SecretLabel.BackgroundTransparency = 1
+SecretLabel.Font = Enum.Font.SourceSans
+SecretLabel.TextSize = 18
+
+-- Brainrot Güncelleme Butonu
+local UpdateButton = Instance.new("TextButton")
+UpdateButton.Parent = Frame
+UpdateButton.Size = UDim2.new(1, -20, 0, 40)
+UpdateButton.Position = UDim2.new(0, 10, 0, 120)
+UpdateButton.Text = "Brainrot Güncelle"
+UpdateButton.Font = Enum.Font.SourceSansBold
+UpdateButton.TextSize = 18
+UpdateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+UpdateButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+UpdateButton.BorderSizePixel = 0
+
+-- Touch Fling Butonu
+local FlingButton = Instance.new("TextButton")
+FlingButton.Parent = Frame
+FlingButton.Size = UDim2.new(1, -20, 0, 40)
+FlingButton.Position = UDim2.new(0, 10, 0, 170)
+FlingButton.Text = "Touch Fling Kapalı"
+FlingButton.Font = Enum.Font.SourceSansBold
+FlingButton.TextSize = 18
+FlingButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlingButton.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+FlingButton.BorderSizePixel = 0
+
+-- Secret Auto-Collect Butonu
+local AutoCollectButton = Instance.new("TextButton")
+AutoCollectButton.Parent = Frame
+AutoCollectButton.Size = UDim2.new(1, -20, 0, 40)
+AutoCollectButton.Position = UDim2.new(0, 10, 0, 220)
+AutoCollectButton.Text = "Auto Collect Kapalı"
+AutoCollectButton.Font = Enum.Font.SourceSansBold
+AutoCollectButton.TextSize = 18
+AutoCollectButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoCollectButton.BackgroundColor3 = Color3.fromRGB(30, 200, 30)
+AutoCollectButton.BorderSizePixel = 0
+
+-- Değişkenler
+local player = game.Players.LocalPlayer
+local flingActive = false
+local autoCollectActive = false
+
+-- Buton Eventleri
+UpdateButton.MouseButton1Click:Connect(function()
+    local brainrotCount = 0
+    local secretCount = 0
+
+    if player:FindFirstChild("leaderstats") then
+        local stats = player.leaderstats
+        if stats:FindFirstChild("Brainrots") then
+            brainrotCount = stats.Brainrots.Value
+        end
+        if stats:FindFirstChild("SecretBrainrots") then
+            secretCount = stats.SecretBrainrots.Value
+        end
+    end
+
+    BrainrotLabel.Text = "Brainrot: "..brainrotCount
+    SecretLabel.Text = "Secret Brainrot: "..secretCount
+end)
+
+FlingButton.MouseButton1Click:Connect(function()
+    flingActive = not flingActive
+    FlingButton.Text = flingActive and "Touch Fling Aktif" or "Touch Fling Kapalı"
+end)
+
+AutoCollectButton.MouseButton1Click:Connect(function()
+    autoCollectActive = not autoCollectActive
+    AutoCollectButton.Text = autoCollectActive and "Auto Collect Aktif" or "Auto Collect Kapalı"
+end)
+
+-- Touch Fling mekanizması
+local RunService = game:GetService("RunService")
+RunService.RenderStepped:Connect(function()
+    if flingActive then
+        local character = player.Character or player.CharacterAdded:Wait()
+        local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+        if humanoidRootPart then
+            for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+                if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local targetHRP = otherPlayer.Character.HumanoidRootPart
+                    local distance = (humanoidRootPart.Position - targetHRP.Position).Magnitude
+                    if distance < 5 then
+                        targetHRP.Velocity = Vector3.new(0,100,0)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Auto-Collect Secret Brainrots
+RunService.RenderStepped:Connect(function()
+    if autoCollectActive then
+        for _, secret in pairs(workspace:GetChildren()) do
+            if secret.Name == "SecretBrainrot" and secret:IsA("Model") and secret:FindFirstChild("HumanoidRootPart") then
+                local hrp = secret.HumanoidRootPart
+                local character = player.Character or player.CharacterAdded:Wait()
+                local playerHRP = character:FindFirstChild("HumanoidRootPart")
+                if playerHRP then
+                    local distance = (playerHRP.Position - hrp.Position).Magnitude
+                    if distance > 5 then
+                        playerHRP.CFrame = CFrame.new(hrp.Position + Vector3.new(0,3,0))
+                    else
+                        firetouchinterest(playerHRP, hrp, 0)
+                        firetouchinterest(playerHRP, hrp, 1)
+                    end
+                end
+            end
+        end
+    end
+end)
